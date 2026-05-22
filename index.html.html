@@ -1,0 +1,1844 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Escritório de Projetos – Binario Cloud</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #f5f7fa;
+  --card-bg: #fff;
+  --blue: #3498db;
+  --blue-light: #5dade2;
+  --green: #27ae60;
+  --green-bar: #2ecc71;
+  --dark-bar: #2c3e50;
+  --text-dark: #1a1a2e;
+  --text-mid: #555;
+  --text-light: #888;
+  --accent-red: #e74c3c;
+  --bar-track: #ecf0f1;
+  --radius: 14px;
+  --shadow: 0 2px 12px rgba(0,0,0,.08);
+  --shadow-hover: 0 12px 32px rgba(0,0,0,.15);
+  --card-h: 160px;
+  --drawer-w: 260px;
+}
+
+body { font-family:'Sora',sans-serif; background:var(--bg); min-height:100vh; color:var(--text-dark); overflow-x:hidden; }
+
+/* ══════════════════════════════
+   BOTÃO FLUTUANTE "Projeto"
+══════════════════════════════ */
+#drawer-trigger {
+  position: fixed;
+  top: 24px; left: 24px;
+  z-index: 300;
+  display: flex; align-items: center; gap: 9px;
+  padding: 10px 18px 10px 14px;
+  background: rgba(255,255,255,.15);
+  border: 1.5px solid rgba(255,255,255,.28);
+  backdrop-filter: blur(12px);
+  border-radius: 50px;
+  cursor: pointer;
+  transition: background .2s, border-color .2s, transform .18s, box-shadow .2s;
+  color: #fff;
+}
+#drawer-trigger:hover {
+  background: rgba(255,255,255,.25);
+  border-color: rgba(255,255,255,.5);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(0,0,0,.18);
+}
+/* quando estiver em página interna (fundo claro) */
+body.page-internal #drawer-trigger {
+  background: #fff;
+  border-color: #e2e5f0;
+  color: var(--text-dark);
+  box-shadow: 0 2px 12px rgba(0,0,0,.08);
+}
+body.page-internal #drawer-trigger:hover {
+  background: #f4f6fb;
+  border-color: #c8cde8;
+  box-shadow: 0 6px 20px rgba(0,0,0,.12);
+}
+.trig-logo-icon {
+  width: 28px; height: 28px;
+  background: rgba(255,255,255,.15);
+  border: 1.2px solid rgba(255,255,255,.25);
+  border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; font-weight: 800; color: #fff;
+  flex-shrink: 0;
+  transition: background .2s;
+}
+body.page-internal .trig-logo-icon {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #fff;
+}
+#drawer-trigger:hover .trig-logo-icon { background: rgba(255,255,255,.28); }
+body.page-internal #drawer-trigger:hover .trig-logo-icon { background: #1255b0; }
+.trig-label { font-size: 13px; font-weight: 700; letter-spacing: .3px; }
+
+/* ══════════════════════════════
+   DRAWER (sidebar oculto)
+══════════════════════════════ */
+#drawer-backdrop {
+  position: fixed; inset: 0; z-index: 400;
+  background: rgba(6,15,46,.45);
+  backdrop-filter: blur(4px);
+  opacity: 0; pointer-events: none;
+  transition: opacity .28s;
+}
+#drawer-backdrop.open { opacity: 1; pointer-events: all; }
+
+#drawer {
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  width: var(--drawer-w);
+  background: linear-gradient(180deg, #2c3e50 0%, #34495e 100%);
+  z-index: 500;
+  display: flex; flex-direction: column;
+  box-shadow: 6px 0 32px rgba(0,0,0,.2);
+  transform: translateX(calc(-1 * var(--drawer-w) - 20px));
+  transition: transform .32s cubic-bezier(.4,0,.2,1);
+}
+#drawer.open { transform: translateX(0); }
+
+/* Logo no drawer */
+.dr-logo {
+  padding: 28px 22px 22px;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.dr-logo-left { display: flex; align-items: center; gap: 11px; }
+.dr-logo-icon {
+  width: 38px; height: 38px;
+  background: rgba(255,255,255,.11);
+  border: 1.5px solid rgba(255,255,255,.2);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; font-weight: 800; color: #fff;
+}
+.dr-logo-text .brand { font-size: 17px; font-weight: 800; color: #fff; display: block; line-height: 1.1; }
+.dr-logo-text .sub   { font-size: 9px; color: rgba(255,255,255,.4); font-weight: 600; letter-spacing: 2.5px; text-transform: uppercase; }
+.dr-close {
+  width: 30px; height: 30px; border-radius: 50%;
+  border: 1px solid rgba(255,255,255,.15);
+  background: transparent; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  color: rgba(255,255,255,.5); font-size: 14px;
+  transition: all .16s;
+}
+.dr-close:hover { background: rgba(255,255,255,.1); color: #fff; border-color: rgba(255,255,255,.3); }
+
+/* Nav items */
+.dr-nav { padding: 20px 12px; flex: 1; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; overflow-x: hidden; }
+/* Custom scrollbar for drawer */
+.dr-nav::-webkit-scrollbar { width: 6px; }
+.dr-nav::-webkit-scrollbar-track { background: rgba(255,255,255,.05); border-radius: 10px; margin: 8px 0; }
+.dr-nav::-webkit-scrollbar-thumb { background: rgba(255,255,255,.2); border-radius: 10px; }
+.dr-nav::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,.3); }
+.dr-nav { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.2) rgba(255,255,255,.05); }
+.dr-section-label {
+  font-size: 9px; font-weight: 700; letter-spacing: 2px;
+  text-transform: uppercase; color: rgba(255,255,255,.28);
+  padding: 8px 10px 6px;
+}
+.dr-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: 10px;
+  cursor: pointer; border: 1.5px solid transparent;
+  transition: all .18s;
+}
+.dr-item:hover { background: rgba(255,255,255,.08); }
+.dr-item.active-blue  { background: rgba(52, 152, 219, .25);  border-color: #3498db; }
+.dr-item.active-green { background: rgba(39, 174, 96, .25);  border-color: #27ae60; }
+.dr-item.active-purple { background: rgba(155, 89, 182, .25); border-color: #9b59b6; }
+.dr-item-icon {
+  width: 32px; height: 32px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; flex-shrink: 0;
+  background: rgba(255,255,255,.07);
+}
+.dr-item.active-blue  .dr-item-icon { background: rgba(52, 152, 219, .35); }
+.dr-item.active-green .dr-item-icon { background: rgba(39, 174, 96, .35); }
+.dr-item.active-purple .dr-item-icon { background: rgba(155, 89, 182, .35); }
+.dr-item-label { font-size: 13px; font-weight: 700; color: rgba(255,255,255,.65); line-height: 1.2; }
+.dr-item-sub   { font-size: 10px; color: rgba(255,255,255,.32); font-weight: 500; }
+.dr-item.active-blue  .dr-item-label,
+.dr-item.active-green .dr-item-label { color: #fff; }
+.dr-item.active-blue  .dr-item-sub,
+.dr-item.active-green .dr-item-sub   { color: rgba(255,255,255,.55); }
+.dr-pip { margin-left: auto; width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.pip-blue  { background: var(--blue-light); }
+.pip-green { background: var(--green-bar); }
+.dr-divider { height: 1px; background: rgba(255,255,255,.07); margin: 6px 12px; }
+
+/* Submenu styles */
+.dr-submenu-container {
+  position: relative;
+}
+
+.dr-submenu-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dr-submenu-toggle .toggle-icon {
+  transition: transform .2s;
+  font-size: 12px;
+}
+
+.dr-submenu-toggle.open .toggle-icon {
+  transform: rotate(180deg);
+}
+
+.dr-submenu {
+  display: none;
+  flex-direction: column;
+  gap: 0;
+  padding-left: 8px;
+  margin-top: 4px;
+}
+
+.dr-submenu.open {
+  display: flex;
+}
+
+.dr-submenu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  border: 1.5px solid transparent;
+  transition: all .18s;
+  font-size: 12px;
+  color: rgba(255,255,255,.55);
+  font-weight: 600;
+  margin-left: 8px;
+  border-left: 3px solid transparent;
+}
+
+.dr-submenu-item:hover {
+  background: rgba(255,255,255,.06);
+  color: rgba(255,255,255,.75);
+}
+
+.dr-submenu-item.active {
+  color: #fff;
+  border-left-color: #3498db;
+  background: rgba(52, 152, 219, .15);
+}
+
+/* Sub-submenu styles */
+.dr-submenu-item.submenu-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dr-submenu-item.submenu-toggle .sub-toggle-icon {
+  transition: transform .2s;
+  font-size: 10px;
+  margin-left: auto;
+}
+
+.dr-submenu-item.submenu-toggle.open .sub-toggle-icon {
+  transform: rotate(180deg);
+}
+
+.dr-sub-submenu {
+  display: none;
+  flex-direction: column;
+  gap: 0;
+  padding-left: 16px;
+  margin-top: 4px;
+}
+
+.dr-sub-submenu.open {
+  display: flex;
+}
+
+.dr-sub-submenu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all .18s;
+  font-size: 11px;
+  color: rgba(255,255,255,.45);
+  font-weight: 500;
+  margin-left: 4px;
+  border-left: 2px solid transparent;
+}
+
+.dr-sub-submenu-item:hover {
+  background: rgba(255,255,255,.05);
+  color: rgba(255,255,255,.65);
+}
+
+.dr-sub-submenu-item.active {
+  color: #fff;
+  border-left-color: #3498db;
+  background: rgba(52, 152, 219, .1);
+}
+
+/* Nested submenu */
+.dr-submenu-nested-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.dr-submenu-nested-toggle .toggle-icon {
+  font-size: 10px;
+  transition: transform .2s;
+  margin-left: auto;
+}
+
+.dr-submenu-nested-toggle.open .toggle-icon {
+  transform: rotate(180deg);
+}
+
+.dr-nested-submenu {
+  display: none;
+  flex-direction: column;
+  gap: 0;
+  margin-top: 2px;
+  padding-left: 4px;
+}
+
+.dr-nested-submenu.open {
+  display: flex;
+}
+
+.dr-nested-submenu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  border: 1.5px solid transparent;
+  transition: all .18s;
+  font-size: 11px;
+  color: rgba(255,255,255,.45);
+  font-weight: 600;
+  margin-left: 12px;
+  border-left: 2px solid transparent;
+}
+
+.dr-nested-submenu-item:hover {
+  background: rgba(255,255,255,.05);
+  color: rgba(255,255,255,.65);
+}
+
+.dr-nested-submenu-item.active {
+  color: rgba(255,255,255,.9);
+  border-left-color: #3498db;
+}
+
+.dr-footer {
+  padding: 16px 22px;
+  border-top: 1px solid rgba(255,255,255,.07);
+  font-size: 10px; color: rgba(255,255,255,.28); line-height: 1.7;
+}
+.dr-footer strong { color: rgba(255,255,255,.5); font-weight: 700; }
+
+/* ══════════════════════════════
+   PÁGINAS
+══════════════════════════════ */
+.page { display: none; min-height: 100vh; }
+.page.active { display: block; }
+
+/* ── CAPA ── */
+#cover {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #060f2e 0%, #0d3a8a 55%, #1255b0 100%);
+  display: flex; align-items: center; justify-content: center;
+  position: relative; overflow: hidden;
+}
+#cover::before, #cover::after { content:''; position:absolute; border-radius:50%; opacity:.06; }
+#cover::before { width:700px; height:700px; background:#fff; top:-220px; right:-200px; }
+#cover::after  { width:450px; height:450px; background:#fff; bottom:-160px; left:-130px; }
+.cover-grid {
+  position:absolute; inset:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+.cover-content { position:relative; z-index:2; text-align:center; }
+.cover-eyebrow { font-size:12px; font-weight:600; letter-spacing:4px; text-transform:uppercase; color:rgba(255,255,255,.4); margin-bottom:16px; }
+.cover-period  { font-size:clamp(52px,7vw,84px); font-weight:800; color:#fff; letter-spacing:-3px; line-height:1; margin-bottom:8px; }
+.cover-updated { font-size:12px; color:rgba(255,255,255,.28); }
+.cover-desc { font-size:clamp(14px,2vw,18px); font-weight:400; color:rgba(255,255,255,.5); line-height:1.6; margin:18px 0 24px; letter-spacing:.2px; }
+
+/* ── TOPBAR páginas internas ── */
+.topbar {
+  background: linear-gradient(180deg, #fff 0%, #f8fafb 100%); box-shadow: 0 2px 12px rgba(0,0,0,.08);
+  padding: 0 32px 0 100px; /* espaço para o botão flutuante */
+  height: 64px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 100;
+  border-bottom: 1px solid rgba(0,0,0,.04);
+}
+.tb-heading { font-size: 17px; font-weight: 900; color: #1a1a2e; letter-spacing: -0.5px; }
+.tb-heading span { font-weight: 500; color: #aaa; margin-left: 8px; }
+.updated-badge { font-size: 11px; color: var(--text-light); }
+.updated-badge strong { color: var(--text-dark); font-weight: 700; }
+
+/* ── PAGE BODY ── */
+.page-body { padding: 36px 40px 56px; }
+
+.page-hero { border-radius:18px; padding:28px 36px; margin-bottom:32px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; }
+.hero-cli { background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%); box-shadow: 0 8px 32px rgba(39, 174, 96, .25); }
+.hero-est { background: linear-gradient(135deg, #3498db 0%, #5dade2 100%); box-shadow: 0 8px 32px rgba(52, 152, 219, .25); }
+.hero-title { font-size:24px; font-weight:800; color:#fff; letter-spacing:-.5px; }
+.hero-sub   { font-size:13px; color:rgba(255,255,255,.6); margin-top:4px; }
+.hero-stats { display:flex; gap:32px; }
+.hero-stat  { text-align:center; }
+.hero-stat .sv { font-size:32px; font-weight:900; color:#fff; line-height:1; letter-spacing:-1px; }
+.hero-stat .sl { font-size:11px; color:rgba(255,255,255,.7); font-weight:600; letter-spacing:1.2px; text-transform:uppercase; margin-top:6px; }
+
+.sec-label { font-size:12px; font-weight:800; color:#2c3e50; margin-bottom:20px; letter-spacing:2px; text-transform:uppercase; display:flex; align-items:center; gap:12px; }
+.sec-label::after { content:''; flex:1; height:2px; background:linear-gradient(90deg, #d0d7e8 0%, transparent 100%); }
+
+.grid { display:grid; gap:20px; margin-bottom:28px; }
+.grid-2 { grid-template-columns:repeat(2,1fr); }
+.grid-3 { grid-template-columns:repeat(3,1fr); }
+.grid-4 { grid-template-columns:repeat(4,1fr); }
+
+.card { background:linear-gradient(135deg, var(--card-bg) 0%, #f8fafb 100%); border-radius:var(--radius); border: 1px solid rgba(0,0,0,.04); box-shadow:var(--shadow); display:flex; flex-direction:column; height:var(--card-h); padding:14px 14px 10px; position:relative; overflow:hidden; transition:all .3s ease; }
+.card:hover { transform:translateY(-4px); box-shadow:var(--shadow-hover); }
+.card-accent { position:absolute; top:0; left:0; right:0; height:4px; }
+.accent-blue  { background:linear-gradient(90deg,var(--blue),var(--blue-light)); }
+.accent-green { background:linear-gradient(90deg,var(--green),var(--green-bar)); }
+.accent-dark  { background:linear-gradient(90deg,var(--dark-bar),#3949ab); }
+.card-header  { display:flex; align-items:flex-start; justify-content:space-between; margin-top:8px; margin-bottom:8px; flex-shrink:0; }
+.pill { display:inline-flex; align-items:center; gap:5px; font-size:10px; font-weight:700; letter-spacing:.5px; text-transform:uppercase; padding:4px 10px; border-radius:99px; white-space:nowrap; }
+.pill-prog  { background:#dceefb; color:#3498db; font-weight:700; }
+.pill-done  { background:#d4f0dd; color:#27ae60; font-weight:700; }
+.pill-delay { background:#ffe8d1; color:#e67e22; font-weight:700; }
+.card-pct   { font-size:30px; font-weight:800; color:var(--text-dark); line-height:1; letter-spacing:-1px; flex-shrink:0; }
+.card-title { font-size:10.5px; font-weight:700; color:var(--text-dark); line-height:1.3; flex:1; }
+.card-title.blue { color:var(--blue-light); }
+.card-footer { margin-top:auto; flex-shrink:0; }
+.prog-note  { font-size:11px; color:var(--text-light); font-weight:500; line-height:1.4; margin-bottom:7px; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.prog-note .pending { color:var(--accent-red); font-weight:700; }
+.prog-note .delay   { color:#f57c00; font-weight:700; }
+.bar-track  { width:100%; height:6px; background:var(--bar-track); border-radius:99px; overflow:hidden; }
+.bar-fill   { height:100%; border-radius:99px; width:0%; transition:width .9s cubic-bezier(.4,0,.2,1); }
+.fill-blue  { background:linear-gradient(90deg,var(--blue),var(--blue-light)); }
+.fill-green { background:linear-gradient(90deg,var(--green),var(--green-bar)); }
+.fill-dark  { background:linear-gradient(90deg,var(--dark-bar),#3949ab); }
+.btn-det { margin-top:10px; width:100%; padding:9px 0; border-radius:10px; border:1.5px solid #d0d7e8; background:linear-gradient(135deg, #f5f7fa 0%, #eef1f7 100%); font-family:'Sora',sans-serif; font-size:10.5px; font-weight:700; color:#666; letter-spacing:.5px; text-transform:uppercase; cursor:pointer; transition:all .2s; display:flex; align-items:center; justify-content:center; gap:6px; flex-shrink:0; }
+.btn-det:hover { background:linear-gradient(135deg, #dceefb 0%, #c5e4f5 100%); border-color:#3498db; color:#3498db; }
+.btn-det svg { transition:transform .18s; }
+.btn-det:hover svg { transform:translateX(3px); }
+
+/* ── MODAL ── */
+.overlay { position:fixed; inset:0; background:rgba(10,18,50,.5); backdrop-filter:blur(5px); z-index:600; display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:opacity .22s; }
+.overlay.open { opacity:1; pointer-events:all; }
+.modal { background:#fff; border-radius:22px; width:580px; max-width:calc(100vw - 40px); max-height:88vh; overflow-y:auto; box-shadow:0 30px 90px rgba(0,0,0,.25); transform:translateY(28px) scale(.96); transition:transform .3s cubic-bezier(.34,1.3,.64,1),opacity .22s; opacity:0; scrollbar-width:thin; scrollbar-color:#dde0ea transparent; }
+.overlay.open .modal { transform:translateY(0) scale(1); opacity:1; }
+.modal-hd { padding:24px 26px 18px; border-bottom:1px solid #f0f1f7; position:relative; }
+.modal-accent { height:5px; border-radius:99px; margin-bottom:16px; }
+.modal-eye    { font-size:10px; font-weight:700; letter-spacing:2.5px; text-transform:uppercase; color:var(--text-light); margin-bottom:4px; }
+.modal-ttl    { font-size:18px; font-weight:800; color:var(--text-dark); letter-spacing:-.4px; line-height:1.3; padding-right:44px; }
+.modal-x      { position:absolute; top:20px; right:20px; width:34px; height:34px; border-radius:50%; border:1.5px solid #e6e8f2; background:transparent; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:15px; color:var(--text-light); transition:all .16s; }
+.modal-x:hover { background:#f2f3fa; color:var(--text-dark); border-color:#c8cbe0; }
+.modal-bd { padding:20px 26px 26px; }
+.m-summary { display:flex; align-items:center; gap:18px; padding:14px 18px; border-radius:14px; background:var(--bg); margin-bottom:20px; }
+.m-big-pct { font-size:50px; font-weight:800; color:var(--text-dark); letter-spacing:-2px; line-height:1; flex-shrink:0; }
+.m-pct-right { flex:1; }
+.m-pct-label { font-size:10px; font-weight:700; color:var(--text-light); text-transform:uppercase; letter-spacing:1.5px; margin-bottom:7px; }
+.m-bar-track { width:100%; height:10px; background:#dde0ea; border-radius:99px; overflow:hidden; margin-bottom:9px; }
+.m-bar-fill  { height:100%; border-radius:99px; width:0%; transition:width 1s cubic-bezier(.4,0,.2,1); }
+.m-tags { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:20px; }
+.m-tag { padding:4px 13px; border-radius:99px; font-size:11px; font-weight:700; border:1px solid; }
+.m-tag.blue   { background:#e8f0fe; color:var(--blue);     border-color:#c5d8fc; }
+.m-tag.green  { background:#e8f5e9; color:var(--green);    border-color:#c8e6c9; }
+.m-tag.orange { background:#fff3e0; color:#e65100;         border-color:#ffe0b2; }
+.m-tag.dark   { background:#e8eaf6; color:var(--dark-bar); border-color:#c5cae9; }
+.m-sec   { margin-bottom:18px; }
+.m-sec-t { font-size:10px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--text-light); margin-bottom:9px; display:flex; align-items:center; gap:8px; }
+.m-sec-t::after { content:''; flex:1; height:1px; background:#ecedf5; }
+.m-rows  { display:flex; flex-direction:column; gap:7px; }
+.m-row   { display:flex; align-items:flex-start; gap:11px; padding:10px 14px; border-radius:10px; background:#fafbfd; border:1px solid #eef0f6; font-size:12.5px; color:var(--text-mid); line-height:1.5; }
+.m-icon  { font-size:14px; flex-shrink:0; margin-top:1px; }
+.m-row strong  { color:var(--text-dark); font-weight:700; }
+.m-row .t-red  { color:var(--accent-red); font-weight:700; }
+.m-row .t-org  { color:#f57c00; font-weight:700; }
+
+/* ── MODAL EDITAR MODO ── */
+.modal-hd { display:flex; justify-content:space-between; align-items:flex-start; }
+.modal-header-content { flex:1; }
+.btn-edit-modal {
+  padding: 8px 16px;
+  background: var(--blue);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all .2s;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn-edit-modal:hover { background: var(--blue-light); }
+.btn-edit-modal.save { background: var(--green); }
+.btn-edit-modal.save:hover { background: #229954; }
+.btn-edit-modal.cancel { background: #999; }
+.btn-edit-modal.cancel:hover { background: #666; }
+
+.modal.edit-mode .m-row { 
+  border: 1px solid #c5d8fc;
+  background: #f0f6ff;
+  padding: 8px;
+}
+.modal.edit-mode .m-row span:last-child {
+  outline: none;
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 6px 10px;
+  cursor: text;
+  flex: 1;
+  font-size: 12.5px;
+  display: block;
+  min-height: 24px;
+}
+
+.modal.edit-mode .m-icon { cursor: default; }
+
+.edit-row-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+.btn-remove-row {
+  padding: 4px 8px;
+  background: #ffebee;
+  color: #c62828;
+  border: 1px solid #ef5350;
+  border-radius: 4px;
+  font-size: 11px;
+  cursor: pointer;
+  transition: all .15s;
+}
+.btn-remove-row:hover {
+  background: #ffcdd2;
+}
+
+.btn-add-row {
+  padding: 6px 12px;
+  background: #e8f5e9;
+  color: var(--green);
+  border: 1px solid var(--green);
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .15s;
+  margin-top: 8px;
+}
+.btn-add-row:hover {
+  background: #c8e6c9;
+}
+
+/* ── PROJETOS FINALIZADOS ── */
+.finalizados-container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.year-group {
+  margin-bottom: 32px;
+}
+
+.year-header {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 3px solid var(--blue);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.year-icon {
+  font-size: 28px;
+}
+
+.months-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.month-block {
+  background: #fff;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  transition: all .3s;
+}
+
+.month-block:hover {
+  box-shadow: var(--shadow-hover);
+  transform: translateY(-2px);
+}
+
+.month-header {
+  padding: 16px 20px;
+  background: linear-gradient(90deg, #e8f5e9 0%, #f0f4ff 100%);
+  border-left: 5px solid var(--green);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  user-select: none;
+}
+
+.month-header:hover {
+  background: linear-gradient(90deg, #c8e6c9 0%, #d4e8ff 100%);
+}
+
+.month-name {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-dark);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.month-count {
+  background: var(--green);
+  color: white;
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.month-toggle-icon {
+  font-size: 14px;
+  transition: transform .3s;
+  color: var(--text-light);
+}
+
+.month-toggle-icon.open {
+  transform: rotate(180deg);
+}
+
+.month-content {
+  max-height: 500px;
+  overflow: hidden;
+  transition: max-height .3s, padding .3s;
+  padding: 0 20px;
+}
+
+.month-content.collapsed {
+  max-height: 0;
+  overflow: hidden;
+  padding: 0 20px;
+}
+
+.projects-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 0;
+}
+
+.project-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  background: var(--bg);
+  border-radius: 10px;
+  border-left: 4px solid var(--green);
+  transition: all .2s;
+  cursor: pointer;
+}
+
+.project-card:hover {
+  background: #f9fbff;
+  border-left-color: var(--blue);
+  transform: translateX(4px);
+}
+
+.project-badge {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+  background: rgba(39, 174, 96, .1);
+}
+
+.project-info {
+  flex: 1;
+}
+
+.project-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-dark);
+  margin-bottom: 4px;
+  line-height: 1.2;
+}
+
+.project-meta {
+  font-size: 11px;
+  color: var(--text-light);
+  display: flex;
+  gap: 12px;
+}
+
+.project-status {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: #e8f5e9;
+  color: var(--green);
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.no-projects {
+  padding: 24px;
+  text-align: center;
+  color: var(--text-light);
+  font-size: 13px;
+}
+
+/* Modal badges */
+.m-badge { display:inline-flex; align-items:center; padding:3px 10px; border-radius:99px; font-size:10.5px; font-weight:700; letter-spacing:.3px; }
+.badge-prog { background:#e8f0fe; color:#1565c0; }
+.badge-warn { background:#fff3e0; color:#e65100; }
+.badge-done { background:#e8f5e9; color:#2e7d32; }
+.badge-neut { background:#f3f4f8; color:#555; }
+/* Inline progress bar inside modal */
+.m-inline-bar { width:100%; height:10px; background:#e8eaf0; border-radius:99px; overflow:hidden; margin-top:2px; }
+.m-inline-fill { height:100%; border-radius:99px; background:linear-gradient(90deg,#1565c0,#2979ff); transition:width 1s cubic-bezier(.4,0,.2,1); }
+
+@keyframes fadeUp { 
+  from { 
+    opacity: 0; 
+    transform: translateY(20px); 
+  } 
+  to { 
+    opacity: 1; 
+    transform: translateY(0); 
+  } 
+}
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+.anim { animation: fadeUp 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.anim:nth-child(1){animation-delay:.04s}.anim:nth-child(2){animation-delay:.09s}
+.anim:nth-child(3){animation-delay:.14s}.anim:nth-child(4){animation-delay:.19s}
+.anim:nth-child(5){animation-delay:.24s}.anim:nth-child(6){animation-delay:.29s}
+.anim:nth-child(7){animation-delay:.34s}.anim:nth-child(8){animation-delay:.39s}
+.anim:nth-child(9){animation-delay:.44s}
+
+/* ── Botão Histórico ── */
+.btn-historico {
+  display: flex; align-items: center; gap: 14px;
+  width: 100%; padding: 18px 22px;
+  margin-top: 28px;
+  background: linear-gradient(135deg, #fff 0%, #f0f9f0 100%);
+  border: 2px solid #2e7d32;
+  border-radius: 16px;
+  cursor: pointer;
+  font-family: 'Sora', sans-serif;
+  transition: all .22s;
+  box-shadow: 0 6px 24px rgba(46, 125, 50, .18);
+}
+.btn-historico:hover {
+  background: linear-gradient(135deg, #f8fdf8 0%, #e8f9e8 100%);
+  border-color: #1b5e20;
+  box-shadow: 0 8px 32px rgba(46, 125, 50, .25);
+  transform: translateY(-2px);
+}
+.btn-historico.open {
+  border-color: #1b5e20;
+  background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  border-bottom-color: transparent;
+  box-shadow: 0 8px 32px rgba(46, 125, 50, .25);
+}
+.btn-hist-icon {
+  width: 48px; height: 48px;
+  background: linear-gradient(135deg, #c8e6c9 0%, #a5d6a7 100%);
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; flex-shrink: 0;
+  transition: background .22s;
+  box-shadow: 0 2px 8px rgba(46, 125, 50, .15);
+}
+.btn-historico:hover .btn-hist-icon,
+.btn-historico.open .btn-hist-icon { background: linear-gradient(135deg, #81c784 0%, #66bb6a 100%); box-shadow: 0 3px 12px rgba(46, 125, 50, .25); }
+.btn-hist-text { flex: 1; text-align: left; }
+.btn-hist-title { display: block; font-size: 14px; font-weight: 900; color: #1b5e20; letter-spacing: -.2px; }
+.btn-hist-sub   { display: block; font-size: 12px; color: #2e7d32; font-weight: 700; margin-top: 3px; }
+.btn-hist-arrow {
+  color: #2e7d32;
+  flex-shrink: 0;
+  transition: transform .3s cubic-bezier(.4,0,.2,1), color .2s;
+  font-weight: bold;
+}
+.btn-historico.open .btn-hist-arrow { transform: rotate(180deg); color: #1b5e20; }
+.historico-panel {
+  max-height: 0; overflow: hidden; opacity: 0;
+  border: 1.5px solid transparent;
+  border-top: none;
+  border-radius: 0 0 14px 14px;
+  background: #f6faf6;
+  padding: 0 20px;
+  transition: max-height .4s cubic-bezier(.4,0,.2,1), opacity .3s, padding .3s, border-color .22s;
+}
+.historico-panel.open {
+  max-height: 500px; opacity: 1;
+  padding: 20px;
+  border-color: #2e7d32;
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ BOTÃO "Projeto" (sempre visível) ═══ -->
+<button id="drawer-trigger" onclick="handleTriggerClick()">
+  <div class="trig-logo-icon">B</div>
+  <span class="trig-label">binario <span style="font-weight:400;opacity:.6;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;">cloud</span></span>
+</button>
+
+<!-- ═══ BACKDROP ═══ -->
+<div id="drawer-backdrop" onclick="closeDrawer()"></div>
+
+<!-- ═══ DRAWER ═══ -->
+<div id="drawer">
+  <div class="dr-logo">
+    <div class="dr-logo-left">
+      <div class="dr-logo-icon">B</div>
+      <div class="dr-logo-text">
+        <span class="brand">binario</span>
+        <span class="sub">Cloud</span>
+      </div>
+    </div>
+    <button class="dr-close" onclick="closeDrawer()">✕</button>
+  </div>
+
+  <nav class="dr-nav">
+    <div class="dr-section-label">Escritório de Projetos</div>
+
+    <div class="dr-submenu-container">
+      <div class="dr-item dr-submenu-toggle" id="nav-projetos" onclick="toggleSubmenu('projetos-menu')">
+        <div style="display: flex; align-items: center; gap: 10px; flex: 1;">
+          <div class="dr-item-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+          <div>
+            <div class="dr-item-label">Projetos</div>
+            <div class="dr-item-sub">2 categorias</div>
+          </div>
+        </div>
+        <span class="toggle-icon">▼</span>
+      </div>
+
+      <div class="dr-submenu" id="projetos-menu">
+        <div class="dr-submenu-item" id="nav-clientes" onclick="navTo('clientes','active-blue')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Clientes
+        </div>
+
+        <div class="dr-submenu-item" id="nav-estruturantes" onclick="navTo('estruturantes','active-green')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M12 12h.01"/><path d="M17 12h.01"/><path d="M7 12h.01"/></svg>
+          Estruturantes
+        </div>
+      </div>
+    </div>
+
+    <div class="dr-submenu-container">
+      <div class="dr-item dr-submenu-toggle" id="nav-entregas" onclick="toggleSubmenu('entregas-menu')">
+        <div style="display: flex; align-items: center; gap: 10px; flex: 1;">
+          <div class="dr-item-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 21 6 12 2 12"></polyline><path d="M6 12L4.3 4.3A1 1 0 0 1 5.1 3h13.8a1 1 0 0 1 .9 1.3L18 12"></path></svg></div>
+          <div>
+            <div class="dr-item-label">Entregas</div>
+            <div class="dr-item-sub">2 items</div>
+          </div>
+        </div>
+        <span class="toggle-icon">▼</span>
+      </div>
+
+      <div class="dr-submenu" id="entregas-menu">
+        <div class="dr-submenu-item" id="nav-finalizados" onclick="navTo('finalizados','active-green')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          Projetos Finalizados
+        </div>
+
+        <div class="dr-submenu-item" id="nav-plano-100" onclick="navTo('plano-100','active-purple')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+          Plano de 100 dias
+        </div>
+      </div>
+    </div>
+
+    <div class="dr-divider"></div>
+
+    <div class="dr-submenu-container">
+      <div class="dr-item dr-submenu-toggle" id="nav-processos-main" onclick="toggleSubmenu('processos-menu')">
+        <div style="display: flex; align-items: center; gap: 10px; flex: 1;">
+          <div class="dr-item-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div>
+          <div>
+            <div class="dr-item-label">Processos</div>
+            <div class="dr-item-sub">3 items</div>
+          </div>
+        </div>
+        <span class="toggle-icon">▼</span>
+      </div>
+
+      <div class="dr-submenu" id="processos-menu">
+        <div class="dr-submenu-item" id="nav-status-migracao" onclick="navTo('status-migracao','active-purple')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+          Status migração 2>3
+        </div>
+
+        <div class="dr-submenu-item" id="nav-capacity-20" onclick="navTo('capacity-20','active-purple')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4.03 3 9 3s9-1.34 9-3"/></svg>
+          Capacity 2.0
+        </div>
+
+        <div class="dr-submenu-item" id="nav-capacity-30" onclick="navTo('capacity-30','active-purple')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4.03 3 9 3s9-1.34 9-3"/><path d="M3 19c0 1.66 4.03 3 9 3s9-1.34 9-3"/></svg>
+          Capacity 3.0
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="dr-footer">
+    Binario Cloud · Escritório de Projetos
+  </div>
+</div>
+
+<!-- ═══ CAPA ═══ -->
+<div id="cover" class="page active">
+  <div class="cover-grid"></div>
+  <div class="cover-content">
+    <div class="cover-eyebrow">Binario Cloud</div>
+    <div class="cover-period">Escritório de Projetos</div>
+    <p class="cover-desc">Visão executiva do portfólio de projetos,<br>entregas e iniciativas estratégicas.</p>
+    
+  </div>
+  </div>
+</div>
+
+<!-- ═══ CLIENTES ═══ -->
+<div id="clientes" class="page">
+  <div class="topbar">
+    <div class="tb-heading">Projetos de Clientes <span>| Binario Cloud</span></div>
+  </div>
+  <div class="page-body">
+    <div class="page-hero hero-cli anim">
+      <div>
+        <div class="hero-title">Projetos de Clientes</div>
+        <div class="hero-sub">Acompanhamento de implantações e faturamento</div>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="sv">3</div><div class="sl">Ativos</div></div>
+        <div class="hero-stat"><div class="sv">64%</div><div class="sl">Média</div></div>
+        <div class="hero-stat"><div class="sv">2</div><div class="sl">Entregues</div></div>
+      </div>
+    </div>
+    <div class="sec-label">Clientes</div>
+    <div class="grid grid-2">
+      <div class="card anim">
+        <div class="card-accent accent-green"></div>
+        <div class="card-header"><span class="pill pill-done">✓ Em progresso</span><span class="card-pct">92%</span></div>
+        <div class="card-title">Igreja Pentecostal Deus e Amor</div>
+        <div class="card-footer">
+          <span class="prog-note">Upgrade Licenças Backup – 15 VMs</span>
+          <div class="bar-track"><div class="bar-fill fill-green" data-pct="92"></div></div>
+          <button class="btn-det" onclick="openModal('ipda')">Ver detalhes <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 6.5h9M7 2l4.5 4.5L7 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+      </div>
+      <div class="card anim">
+        <div class="card-accent accent-green"></div>
+        <div class="card-header"><span class="pill pill-done">● Não iniciado</span><span class="card-pct">0%</span></div>
+        <div class="card-title">Autonoma</div>
+        <div class="card-footer">
+          <span class="prog-note">Fase inicial</span>
+          <div class="bar-track"><div class="bar-fill fill-green" data-pct="0"></div></div>
+          <button class="btn-det" onclick="openModal('autonoma')">Ver detalhes <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 6.5h9M7 2l4.5 4.5L7 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+      </div>
+      <div class="card anim">
+        <div class="card-accent accent-green"></div>
+        <div class="card-header"><span class="pill pill-done">● Não iniciado</span><span class="card-pct">0%</span></div>
+        <div class="card-title">Guardião</div>
+        <div class="card-footer">
+          <span class="prog-note">Fase inicial</span>
+          <div class="bar-track"><div class="bar-fill fill-green" data-pct="0"></div></div>
+          <button class="btn-det" onclick="openModal('guardiao')">Ver detalhes <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 6.5h9M7 2l4.5 4.5L7 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-historico" id="btn-historico" onclick="toggleHistorico()">
+      <span class="btn-hist-icon">📁</span>
+      <span class="btn-hist-text">
+        <span class="btn-hist-title">Projetos Entregues</span>
+        <span class="btn-hist-sub">2 projetos entregues</span>
+      </span>
+      <svg class="btn-hist-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+    </button>
+    <div class="historico-panel" id="historico-panel">
+      <div class="grid grid-2">
+        <div class="card anim" style="--card-h:auto; opacity:.88;">
+          <div class="card-accent accent-green"></div>
+          <div class="card-header"><span class="pill pill-done">✓ Entregue</span><span class="card-pct" style="font-size:16px; color:#2e7d32;">100%</span></div>
+          <div class="card-title">Dismac Silverpic Aruba</div>
+          <div class="card-footer">
+            <span class="prog-note">Faturado integralmente · Pendente 1 máquina</span>
+            <div class="bar-track"><div class="bar-fill fill-green" data-pct="100"></div></div>
+            <button class="btn-det" onclick="openModal('dismac')">Ver detalhes <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 6.5h9M7 2l4.5 4.5L7 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
+        </div>
+        <div class="card anim" style="--card-h:auto; opacity:.88;">
+          <div class="card-accent accent-green"></div>
+          <div class="card-header"><span class="pill pill-done">✓ Entregue</span><span class="card-pct" style="font-size:16px; color:#2e7d32;">Abr/24</span></div>
+          <div class="card-title">Fibrion</div>
+          <div class="card-footer">
+            <span class="prog-note">Migração concluída · Faturamento mensal ativo</span>
+            <div class="bar-track"><div class="bar-fill fill-green" data-pct="100"></div></div>
+            <button class="btn-det" onclick="openModal('fibrion')">Ver detalhes <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 6.5h9M7 2l4.5 4.5L7 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ESTRUTURANTES ═══ -->
+<div id="estruturantes" class="page">
+  <div class="topbar">
+    <div class="tb-heading">Projetos Estruturantes <span>| Binario Cloud</span></div>
+  </div>
+  <div class="page-body">
+    <div class="page-hero hero-est anim">
+      <div>
+        <div class="hero-title">Projetos Estruturantes</div>
+        <div class="hero-sub">Iniciativas internas de infraestrutura e evolução</div>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="sv">9</div><div class="sl">Projetos</div></div>
+        <div class="hero-stat"><div class="sv">70%</div><div class="sl">Média geral</div></div>
+        <div class="hero-stat"><div class="sv">1</div><div class="sl">Com atraso</div></div>
+      </div>
+    </div>
+    <div class="sec-label">Estruturante</div>
+    <div class="grid grid-4">
+      <div class="card anim">
+        <div class="card-accent accent-blue"></div>
+        <div class="card-header"><span class="pill pill-delay">⚠ Atenção</span><span class="card-pct">70%</span></div>
+        <div class="card-title">Migração BCP – 3.0</div>
+        <div class="card-footer"><span class="prog-note">Go-Live 20/06 — <span class="delay">risco firewall</span></span><div class="bar-track"><div class="bar-fill fill-blue" data-pct="70"></div></div><button class="btn-det" onclick="openModal('bcp')">Ver detalhes <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 6.5h9M7 2l4.5 4.5L7 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+      </div>
+      <div class="card anim">
+        <div class="card-accent accent-blue"></div>
+        <div class="card-header"><span class="pill pill-delay">⚠ Com atraso</span><span class="card-pct">75%</span></div>
+        <div class="card-title">Análise e Otimização – GIMBA</div>
+        <div class="card-footer"><span class="prog-note">Em progresso — <span class="delay">com atraso</span></span><div class="bar-track"><div class="bar-fill fill-blue" data-pct="75"></div></div><button class="btn-det" onclick="openModal('gimba')">Ver detalhes <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 6.5h9M7 2l4.5 4.5L7 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+      </div>
+      <div class="card anim">
+        <div class="card-accent accent-blue"></div>
+        <div class="card-header"><span class="pill pill-prog">● Em progresso</span><span class="card-pct">40%</span></div>
+        <div class="card-title blue">Observabilidade</div>
+        <div class="card-footer"><span class="prog-note">Em progresso</span><div class="bar-track"><div class="bar-fill fill-blue" data-pct="40"></div></div><button class="btn-det" onclick="openModal('obs')">Ver detalhes <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 6.5h9M7 2l4.5 4.5L7 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+      </div>
+      <div class="card anim">
+        <div class="card-accent accent-blue"></div>
+        <div class="card-header"><span class="pill pill-prog">● Em progresso</span><span class="card-pct">80%</span></div>
+        <div class="card-title">ClaudIA</div>
+        <div class="card-footer"><span class="prog-note">Em progresso</span><div class="bar-track"><div class="bar-fill fill-blue" data-pct="80"></div></div><button class="btn-det" onclick="openModal('claudia')">Ver detalhes <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 6.5h9M7 2l4.5 4.5L7 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+      </div>
+    </div>
+    <div class="grid grid-3">
+      <div class="card anim">
+        <div class="card-accent accent-blue"></div>
+        <div class="card-header"><span class="pill pill-prog">● Em progresso</span><span class="card-pct">80%</span></div>
+        <div class="card-title blue">Sanitização 2.0 / 3.0</div>
+        <div class="card-footer"><span class="prog-note">Em progresso</span><div class="bar-track"><div class="bar-fill fill-blue" data-pct="80"></div></div><button class="btn-det" onclick="openModal('san')">Ver detalhes <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 6.5h9M7 2l4.5 4.5L7 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+      </div>
+      <div class="card anim">
+        <div class="card-accent accent-blue"></div>
+        <div class="card-header"><span class="pill pill-prog">● Em progresso</span><span class="card-pct">70%</span></div>
+        <div class="card-title">Implementação – Storware</div>
+        <div class="card-footer"><span class="prog-note">Em progresso</span><div class="bar-track"><div class="bar-fill fill-blue" data-pct="70"></div></div><button class="btn-det" onclick="openModal('storware')">Ver detalhes <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 6.5h9M7 2l4.5 4.5L7 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+      </div>
+      <div class="card anim">
+        <div class="card-accent accent-blue"></div>
+        <div class="card-header"><span class="pill pill-prog">● Em progresso</span><span class="card-pct">60%</span></div>
+        <div class="card-title">Limpeza Migração Backup</div>
+        <div class="card-footer"><span class="prog-note">Em progresso</span><div class="bar-track"><div class="bar-fill fill-blue" data-pct="60"></div></div><button class="btn-det" onclick="openModal('limpeza')">Ver detalhes <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 6.5h9M7 2l4.5 4.5L7 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══ STATUS MIGRAÇÃO 2>3 ═══ -->
+<div id="status-migracao" class="page">
+  <div class="topbar">
+    <div class="tb-heading">Status migração 2>3 <span>| Binario Cloud</span></div>
+  </div>
+  <div class="page-body">
+    <div class="page-hero anim" style="background: linear-gradient(120deg,#6a1b9a 0%,#8e24aa 100%);">
+      <div>
+        <div class="hero-title">Status migração 2>3</div>
+        <div class="hero-sub">Acompanhamento da migração de ambientes</div>
+      </div>
+    </div>
+    <div class="sec-label">Projetos Migração BCP 3.0 | Atualizado em: 11/05/26</div>
+    
+    <!-- VISÃO CLIENTES -->
+    <div style="margin-bottom: 40px;">
+      <div style="font-size: 13px; font-weight: 800; color: #1a1a2e; margin-bottom: 16px;">👥 Visão - Clientes</div>
+      
+      <!-- Cards de Números -->
+      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px;">
+        <div style="background: linear-gradient(135deg, #3498db 0%, #2980b9 100%); padding: 24px; border-radius: 12px; text-align: center; color: white;">
+          <div style="font-size: 42px; font-weight: 900; margin-bottom: 8px;">76</div>
+          <div style="font-size: 14px; font-weight: 600;">Clientes Elegíveis</div>
+          <div style="font-size: 12px; margin-top: 4px; opacity: 0.9;">*(105)</div>
+        </div>
+        <div style="background: linear-gradient(135deg, #27ae60 0%, #229954 100%); padding: 24px; border-radius: 12px; text-align: center; color: white;">
+          <div style="font-size: 42px; font-weight: 900; margin-bottom: 8px;">59</div>
+          <div style="font-size: 14px; font-weight: 600;">Clientes Migrados</div>
+        </div>
+        <div style="background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%); padding: 24px; border-radius: 12px; text-align: center; color: white;">
+          <div style="font-size: 42px; font-weight: 900; margin-bottom: 8px;">17</div>
+          <div style="font-size: 14px; font-weight: 600;">Clientes em Andamento</div>
+        </div>
+      </div>
+      
+      <!-- Barra de Progresso -->
+      <div style="margin-bottom: 12px;">
+        <div style="display: flex; height: 32px; border-radius: 6px; overflow: hidden; background: #ecf0f1;">
+          <div style="width: 77.6%; background: linear-gradient(90deg, #27ae60 0%, #2ecc71 100%); display: flex; align-items: center; justify-content: flex-end; padding-right: 12px;">
+            <span style="color: white; font-weight: 700; font-size: 12px;">77.6%</span>
+          </div>
+          <div style="width: 22.4%; background: linear-gradient(90deg, #95a5a6 0%, #bdc3c7 100%); display: flex; align-items: center; justify-content: flex-end; padding-right: 12px;">
+            <span style="color: white; font-weight: 700; font-size: 12px;">22.4%</span>
+          </div>
+        </div>
+        <div style="display: flex; gap: 20px; margin-top: 8px; font-size: 11px; justify-content: flex-end;">
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <div style="width: 12px; height: 12px; background: #27ae60; border-radius: 2px;"></div>
+            <span>Concluídas (59)</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <div style="width: 12px; height: 12px; background: #95a5a6; border-radius: 2px;"></div>
+            <span>Em Andamento (17)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VISÃO VMs -->
+    <div>
+      <div style="font-size: 13px; font-weight: 800; color: #1a1a2e; margin-bottom: 16px;">⚙️ Visão - VMs</div>
+      
+      <!-- Cards de Números -->
+      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px;">
+        <div style="background: linear-gradient(135deg, #3498db 0%, #2980b9 100%); padding: 24px; border-radius: 12px; text-align: center; color: white;">
+          <div style="font-size: 42px; font-weight: 900; margin-bottom: 8px;">489</div>
+          <div style="font-size: 14px; font-weight: 600;">VMs Mapeadas</div>
+        </div>
+        <div style="background: linear-gradient(135deg, #27ae60 0%, #229954 100%); padding: 24px; border-radius: 12px; text-align: center; color: white;">
+          <div style="font-size: 42px; font-weight: 900; margin-bottom: 8px;">214</div>
+          <div style="font-size: 14px; font-weight: 600;">VMs Migradas</div>
+        </div>
+        <div style="background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%); padding: 24px; border-radius: 12px; text-align: center; color: white;">
+          <div style="font-size: 42px; font-weight: 900; margin-bottom: 8px;">275</div>
+          <div style="font-size: 14px; font-weight: 600;">VMs em Andamento</div>
+        </div>
+      </div>
+      
+      <!-- Barra de Progresso -->
+      <div>
+        <div style="display: flex; height: 32px; border-radius: 6px; overflow: hidden; background: #ecf0f1;">
+          <div style="width: 43.8%; background: linear-gradient(90deg, #27ae60 0%, #2ecc71 100%); display: flex; align-items: center; justify-content: flex-end; padding-right: 12px;">
+            <span style="color: white; font-weight: 700; font-size: 12px;">43.8%</span>
+          </div>
+          <div style="width: 56.2%; background: linear-gradient(90deg, #95a5a6 0%, #bdc3c7 100%); display: flex; align-items: center; justify-content: flex-end; padding-right: 12px;">
+            <span style="color: white; font-weight: 700; font-size: 12px;">56.2%</span>
+          </div>
+        </div>
+        <div style="display: flex; gap: 20px; margin-top: 8px; font-size: 11px; justify-content: center;">
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <div style="width: 12px; height: 12px; background: #27ae60; border-radius: 2px;"></div>
+            <span>Concluídas (214)</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <div style="width: 12px; height: 12px; background: #95a5a6; border-radius: 2px;"></div>
+            <span>Em Andamento (275)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PLANO DE 100 DIAS ═══ -->
+<div id="plano-100" class="page">
+  <div class="topbar">
+    <div class="tb-heading">Plano de 100 dias <span>| Binario Cloud</span></div>
+  </div>
+  <div class="page-body">
+    <div class="page-hero anim" style="background: linear-gradient(135deg,#9b59b6 0%,#8e44ad 100%); box-shadow: 0 8px 32px rgba(155, 89, 182, .25);">
+      <div>
+        <div class="hero-title">Plano de 100 Dias</div>
+        <div class="hero-sub">Roadmap de Transformação em Gestão de Projetos</div>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="sv">3</div><div class="sl">Fases</div></div>
+        <div class="hero-stat"><div class="sv">14</div><div class="sl">Semanas</div></div>
+        <div class="hero-stat"><div class="sv">6</div><div class="sl">Objetivos</div></div>
+      </div>
+    </div>
+
+    <div class="sec-label">Fases de Implementação</div>
+    
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 32px; max-width: 900px; margin-left: auto; margin-right: auto;">
+      <div class="card anim" style="--card-h: auto; padding: 18px 16px;">
+        <div class="card-accent" style="background: linear-gradient(90deg, #3498db, #5dade2);"></div>
+        <div style="font-weight: 800; color: #1a1a2e; font-size: 13px; margin-bottom: 12px;">🔵 FASE 1</div>
+        <div style="font-size: 11px; font-weight: 700; color: #3498db; margin-bottom: 8px; letter-spacing: 0.5px;">DIAGNÓSTICO</div>
+        <div style="font-size: 10px; color: #555; line-height: 1.6; margin-bottom: 10px;"><strong>Dias 1-30</strong><br>Mapeamento e análise estrutural</div>
+        <div style="display: flex; flex-wrap: wrap; gap: 5px; font-size: 9px;">
+          <span style="background: #dceefb; color: #3498db; padding: 2px 6px; border-radius: 3px; font-weight: 600;">Entrevistas</span>
+          <span style="background: #dceefb; color: #3498db; padding: 2px 6px; border-radius: 3px; font-weight: 600;">Matriz</span>
+          <span style="background: #dceefb; color: #3498db; padding: 2px 6px; border-radius: 3px; font-weight: 600;">Framework</span>
+        </div>
+      </div>
+
+      <div class="card anim" style="--card-h: auto; padding: 18px 16px;">
+        <div class="card-accent" style="background: linear-gradient(90deg, #f39c12, #e67e22);"></div>
+        <div style="font-weight: 800; color: #1a1a2e; font-size: 13px; margin-bottom: 12px;">🟡 FASE 2</div>
+        <div style="font-size: 11px; font-weight: 700; color: #e67e22; margin-bottom: 8px; letter-spacing: 0.5px;">FUNDAÇÃO</div>
+        <div style="font-size: 10px; color: #555; line-height: 1.6; margin-bottom: 10px;"><strong>Dias 31-60</strong><br>Padrões e processos</div>
+        <div style="display: flex; flex-wrap: wrap; gap: 5px; font-size: 9px;">
+          <span style="background: #ffe8d1; color: #e67e22; padding: 2px 6px; border-radius: 3px; font-weight: 600;">Governança</span>
+          <span style="background: #ffe8d1; color: #e67e22; padding: 2px 6px; border-radius: 3px; font-weight: 600;">Pipeline</span>
+          <span style="background: #ffe8d1; color: #e67e22; padding: 2px 6px; border-radius: 3px; font-weight: 600;">Ferramentas</span>
+        </div>
+      </div>
+
+      <div class="card anim" style="--card-h: auto; padding: 18px 16px;">
+        <div class="card-accent" style="background: linear-gradient(90deg, #27ae60, #2ecc71);"></div>
+        <div style="font-weight: 800; color: #1a1a2e; font-size: 13px; margin-bottom: 12px;">🟢 FASE 3</div>
+        <div style="font-size: 11px; font-weight: 700; color: #27ae60; margin-bottom: 8px; letter-spacing: 0.5px;">EXECUÇÃO</div>
+        <div style="font-size: 10px; color: #555; line-height: 1.6; margin-bottom: 10px;"><strong>Dias 61-100</strong><br>Escala e operação</div>
+        <div style="display: flex; flex-wrap: wrap; gap: 5px; font-size: 9px;">
+          <span style="background: #d4f0dd; color: #27ae60; padding: 2px 6px; border-radius: 3px; font-weight: 600;">Pilotos</span>
+          <span style="background: #d4f0dd; color: #27ae60; padding: 2px 6px; border-radius: 3px; font-weight: 600;">Treino</span>
+          <span style="background: #d4f0dd; color: #27ae60; padding: 2px 6px; border-radius: 3px; font-weight: 600;">CoE</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-label">Objetivos Estratégicos</div>
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 28px; max-width: 900px; margin-left: auto; margin-right: auto;">
+      <div class="card anim" style="--card-h: auto; padding: 14px;">
+        <div class="card-accent" style="background: linear-gradient(90deg, #e74c3c, #c0392b);"></div>
+        <div style="font-size: 20px; margin-bottom: 6px;">📊</div>
+        <div style="font-size: 11px; font-weight: 700; color: #1a1a2e; margin-bottom: 4px;">Padronizar</div>
+        <div style="font-size: 9px; color: #666; line-height: 1.4;">Processos documentados</div>
+      </div>
+      <div class="card anim" style="--card-h: auto; padding: 14px;">
+        <div class="card-accent" style="background: linear-gradient(90deg, #3498db, #2980b9);"></div>
+        <div style="font-size: 20px; margin-bottom: 6px;">🎯</div>
+        <div style="font-size: 11px; font-weight: 700; color: #1a1a2e; margin-bottom: 4px;">Framework</div>
+        <div style="font-size: 9px; color: #666; line-height: 1.4;">PMBOK, Agile ou híbrido</div>
+      </div>
+      <div class="card anim" style="--card-h: auto; padding: 14px;">
+        <div class="card-accent" style="background: linear-gradient(90deg, #f39c12, #d68910);"></div>
+        <div style="font-size: 20px; margin-bottom: 6px;">📈</div>
+        <div style="font-size: 11px; font-weight: 700; color: #1a1a2e; margin-bottom: 4px;">Reduzir Atrasos</div>
+        <div style="font-size: 9px; color: #666; line-height: 1.4;">Eliminar retrabalho</div>
+      </div>
+      <div class="card anim" style="--card-h: auto; padding: 14px;">
+        <div class="card-accent" style="background: linear-gradient(90deg, #27ae60, #229954);"></div>
+        <div style="font-size: 20px; margin-bottom: 6px;">👥</div>
+        <div style="font-size: 11px; font-weight: 700; color: #1a1a2e; margin-bottom: 4px;">Capacitar</div>
+        <div style="font-size: 9px; color: #666; line-height: 1.4;">Trilhas e certificação</div>
+      </div>
+      <div class="card anim" style="--card-h: auto; padding: 14px;">
+        <div class="card-accent" style="background: linear-gradient(90deg, #9b59b6, #8e44ad);"></div>
+        <div style="font-size: 20px; margin-bottom: 6px;">📋</div>
+        <div style="font-size: 11px; font-weight: 700; color: #1a1a2e; margin-bottom: 4px;">KPIs</div>
+        <div style="font-size: 9px; color: #666; line-height: 1.4;">Dashboards tempo real</div>
+      </div>
+      <div class="card anim" style="--card-h: auto; padding: 14px;">
+        <div class="card-accent" style="background: linear-gradient(90deg, #16a085, #138d75);"></div>
+        <div style="font-size: 20px; margin-bottom: 6px;">🏢</div>
+        <div style="font-size: 11px; font-weight: 700; color: #1a1a2e; margin-bottom: 4px;">Centro Excelência</div>
+        <div style="font-size: 9px; color: #666; line-height: 1.4;">PMO estratégico</div>
+      </div>
+    </div>
+
+    <div class="sec-label">Métricas de Sucesso</div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 28px; max-width: 900px; margin-left: auto; margin-right: auto;">
+      <div class="card anim" style="--card-h: auto; padding: 16px;">
+        <div class="card-accent" style="background: linear-gradient(90deg, #2c3e50, #1a252f);"></div>
+        <div style="font-size: 11px; font-weight: 700; color: #1a1a2e; margin-bottom: 10px;">📊 Portfolio</div>
+        <ul style="font-size: 9px; color: #666; line-height: 1.8; list-style: none; padding: 0; margin: 0;">
+          <li>✓ % On-Time</li>
+          <li>✓ % On-Budget</li>
+          <li>✓ Velocity</li>
+          <li>✓ NPS</li>
+          <li>✓ ROI</li>
+        </ul>
+      </div>
+      <div class="card anim" style="--card-h: auto; padding: 16px;">
+        <div class="card-accent" style="background: linear-gradient(90deg, #2c3e50, #1a252f);"></div>
+        <div style="font-size: 11px; font-weight: 700; color: #1a1a2e; margin-bottom: 10px;">📋 Projeto</div>
+        <ul style="font-size: 9px; color: #666; line-height: 1.8; list-style: none; padding: 0; margin: 0;">
+          <li>✓ SPI</li>
+          <li>✓ CPI</li>
+          <li>✓ Qualidade</li>
+          <li>✓ Satisfação</li>
+          <li>✓ Scope</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PROJETOS FINALIZADOS ═══ -->
+<div id="finalizados" class="page">
+  <div class="topbar">
+    <div class="tb-heading">Projetos Finalizados <span>| Binario Cloud</span></div>
+  </div>
+  <div class="page-body">
+    <div class="page-hero anim" style="background: linear-gradient(120deg,#27ae60 0%,#2ecc71 100%);">
+      <div>
+        <div class="hero-title">Projetos Finalizados</div>
+        <div class="hero-sub">Histórico de entregas por período</div>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="sv">2</div><div class="sl">Concluídos</div></div>
+        <div class="hero-stat"><div class="sv">2</div><div class="sl">Anos</div></div>
+      </div>
+    </div>
+
+    <div class="sec-label">Agrupamento por Período</div>
+    <div class="finalizados-container" id="finalizadosContainer"></div>
+  </div>
+</div>
+
+<!-- ═══ PROCESSOS PROJETOS ═══ -->
+<div id="processos" class="page">
+  <div class="topbar">
+    <div class="tb-heading">Processos Projetos <span>| Binario Cloud</span></div>
+  </div>
+  <div class="page-body">
+    <div class="page-hero anim" style="background: linear-gradient(120deg,#6a1b9a 0%,#8e24aa 100%);">
+      <div>
+        <div class="hero-title">Processos Projetos</div>
+        <div class="hero-sub">Metodologia e fluxos de trabalho</div>
+      </div>
+    </div>
+    <div class="sec-label">Em construção</div>
+    <p style="padding:20px; color:#666;">Conteúdo em desenvolvimento.</p>
+  </div>
+</div>
+
+<!-- ═══ CAPACITY 2.0 ═══ -->
+<div id="capacity-20" class="page">
+  <div class="topbar">
+    <div class="tb-heading">Capacity 2.0 <span>| Binario Cloud</span></div>
+  </div>
+  <div class="page-body">
+    <div class="page-hero anim" style="background: linear-gradient(120deg,#6a1b9a 0%,#8e24aa 100%);">
+      <div>
+        <div class="hero-title">Capacity 2.0</div>
+        <div class="hero-sub">Capacidade e recursos do ambiente 2.0</div>
+      </div>
+    </div>
+    <div class="sec-label">Em construção</div>
+    <p style="padding:20px; color:#666;">Conteúdo em desenvolvimento.</p>
+  </div>
+</div>
+
+<!-- ═══ CAPACITY 3.0 ═══ -->
+<div id="capacity-30" class="page">
+  <div class="topbar">
+    <div class="tb-heading">Capacity 3.0 <span>| Binario Cloud</span></div>
+  </div>
+  <div class="page-body">
+    <div class="page-hero anim" style="background: linear-gradient(120deg,#6a1b9a 0%,#8e24aa 100%);">
+      <div>
+        <div class="hero-title">Capacity 3.0</div>
+        <div class="hero-sub">Capacidade e recursos do ambiente 3.0</div>
+      </div>
+    </div>
+    <div class="sec-label">Em construção</div>
+    <p style="padding:20px; color:#666;">Conteúdo em desenvolvimento.</p>
+  </div>
+</div>
+
+<!-- ═══ MODAL ═══ -->
+<div class="overlay" id="overlay" onclick="closeOuter(event)">
+  <div class="modal" id="modal">
+    <div class="modal-hd">
+      <div class="modal-header-content">
+        <div class="modal-accent" id="mAccent"></div>
+        <div class="modal-eye"  id="mEye"></div>
+        <div class="modal-ttl"  id="mTitle"></div>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button class="btn-edit-modal" id="btnEditModal" onclick="toggleEditMode()" title="Editar campos">✎ Editar</button>
+        <button class="modal-x" onclick="closeModal()">✕</button>
+      </div>
+    </div>
+    <div class="modal-bd" id="mBody"></div>
+  </div>
+</div>
+
+<script>
+/* ── DRAWER ── */
+let drawerOpen = false;
+function toggleDrawer() { drawerOpen ? closeDrawer() : openDrawer(); }
+function openDrawer() {
+  drawerOpen = true;
+  document.getElementById('drawer').classList.add('open');
+  document.getElementById('drawer-backdrop').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function toggleSubmenu(menuId, shouldOpen = null) {
+  const menu = document.getElementById(menuId);
+  const toggle = document.querySelector(`[onclick*="toggleSubmenu('${menuId}')"]`);
+  
+  if (!menu) return;
+  
+  if (shouldOpen === null) {
+    menu.classList.toggle('open');
+    if (toggle) toggle.classList.toggle('open');
+  } else if (shouldOpen) {
+    menu.classList.add('open');
+    if (toggle) toggle.classList.add('open');
+  } else {
+    menu.classList.remove('open');
+    if (toggle) toggle.classList.remove('open');
+  }
+}
+
+function toggleNestedSubmenu(menuId) {
+  const menu = document.getElementById(menuId);
+  const toggle = event.target.closest('.dr-submenu-nested-toggle');
+  
+  if (!menu) return;
+  
+  menu.classList.toggle('open');
+  if (toggle) toggle.classList.toggle('open');
+}
+
+function closeDrawer() {
+  drawerOpen = false;
+  document.getElementById('drawer').classList.remove('open');
+  document.getElementById('drawer-backdrop').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+/* ── HANDLE TRIGGER CLICK ── */
+function handleTriggerClick() {
+  // Se está na capa, abre o drawer
+  // Se está em outra página, volta para a capa
+  if (currentPage === 'cover') {
+    toggleDrawer();
+  } else {
+    // Volta para a capa
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('cover').classList.add('active');
+    document.body.classList.remove('page-internal');
+    document.querySelectorAll('.dr-item').forEach(i => {
+      i.classList.remove('active-blue','active-green','active-purple');
+    });
+    currentPage = 'cover';
+    window.scrollTo({ top:0, behavior:'smooth' });
+  }
+}
+
+/* ── NAVIGATION ── */
+let currentPage = 'cover';
+function navTo(id, activeClass) {
+  closeDrawer();
+  // remove active from all items
+  document.querySelectorAll('.dr-item').forEach(i => {
+    i.classList.remove('active-blue','active-green','active-purple');
+  });
+  const navEl = document.getElementById('nav-' + id);
+  if (navEl) navEl.classList.add(activeClass);
+
+  // Hide cover and show selected page
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('cover').classList.remove('active'); // Garante que capa é escondida
+  document.getElementById(id).classList.add('active');
+  currentPage = id;
+  // update trigger style
+  document.body.classList.add('page-internal');
+  window.scrollTo({ top:0, behavior:'smooth' });
+  setTimeout(animatePage, 60, id);
+  
+  // Re-render finalizados se necessário
+  if (id === 'finalizados') {
+    renderFinalizados();
+  }
+}
+function animatePage(id) {
+  document.querySelectorAll('#'+id+' .bar-fill').forEach(b => {
+    b.style.transition = 'none'; b.style.width = '0%';
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      b.style.transition = 'width .9s cubic-bezier(.4,0,.2,1)';
+      b.style.width = b.dataset.pct + '%';
+    }));
+  });
+  document.querySelectorAll('#'+id+' .anim').forEach(el => {
+    el.style.animation = 'none'; el.offsetHeight; el.style.animation = '';
+  });
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeDrawer(); closeModal(); } });
+
+/* ── HISTÓRICO TOGGLE ── */
+function toggleHistorico() {
+  const btn = document.getElementById('btn-historico');
+  const panel = document.getElementById('historico-panel');
+  btn.classList.toggle('open');
+  panel.classList.toggle('open');
+  if (panel.classList.contains('open')) {
+    setTimeout(() => {
+      panel.querySelectorAll('.bar-fill').forEach(b => {
+        b.style.transition = 'none'; b.style.width = '0%';
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          b.style.transition = 'width .9s cubic-bezier(.4,0,.2,1)';
+          b.style.width = b.dataset.pct + '%';
+        }));
+      });
+    }, 100);
+  }
+}
+
+/* ── PROJECT DATA ── */
+const P = {
+  ipda:{ eye:'Projeto de Cliente', title:'Igreja Pentecostal Deus e Amor', pct:92, fc:'fill-green', grad:'linear-gradient(90deg,#2e7d32,#43a047)', pill:'<span class="pill pill-done">✓ Em progresso</span>', tags:[['Backup','green'],['Licenciamento','green'],['VMware','green']], completed: null, secs:[{t:'Escopo',rows:[['🖥️','Upgrade de licenças de backup para 15 VMs']]},{t:'Status atual',rows:[['✅','13 de 15 VMs com licenças atualizadas']]},{t:'Próximos passos',rows:[['🔧','Finalizar upgrade nas 2 VMs restantes']]}]},
+  dismac:{ eye:'Projeto de Cliente', title:'Dismac Silverpic Aruba', pct:100, fc:'fill-green', grad:'linear-gradient(90deg,#2e7d32,#43a047)', pill:'<span class="pill pill-done">✓ Concluído</span>', tags:[['Concluído','green'],['Faturado','green'],['Pendência','orange']], completed: '2025-11-15', secs:[{t:'Escopo',rows:[['',' ']]},{t:'Status atual',rows:[['',' ']]},{t:'Próximos passos',rows:[['',' ']]}]},
+  fibrion:{ eye:'Projeto de Cliente · Entregue Abr/2024', title:'Fibrion', pct:100, fc:'fill-green', grad:'linear-gradient(90deg,#2e7d32,#43a047)', pill:'<span class="pill pill-done">✓ Entregue — Abril/2024</span>', tags:[['Entregue','green'],['Abr/2024','green'],['Faturamento mensal','green']], completed: '2024-04-20', secs:[{t:'Escopo',rows:[['',' ']]},{t:'Status atual',rows:[['',' ']]},{t:'Próximos passos',rows:[['',' ']]}]},
+  bcp:{ eye:'Projeto Estruturante', title:'Migração BCP – 3.0', pct:70, fc:'fill-blue', grad:'linear-gradient(90deg,#1565c0,#2979ff)', pill:'<span class="pill pill-delay">⚠ Atenção</span>', completed: null, tags:[['Migração','blue'],['BCP','blue'],['Infraestrutura','blue'],['Firewall','orange'],['Go-Live 20/06','dark']], secs:[{t:'Escopo',rows:[['',' ']]},{t:'Status atual',rows:[['',' ']]},{t:'Próximos passos',rows:[['',' ']]}]},
+  gimba:{ eye:'Projeto Estruturante', title:'Análise e Otimização do Ambiente – GIMBA', pct:75, fc:'fill-blue', grad:'linear-gradient(90deg,#1565c0,#2979ff)', pill:'<span class="pill pill-delay">⚠ Com atraso</span>', completed: null, tags:[['Otimização','blue'],['Com atraso','orange'],['GIMBA','blue']], secs:[{t:'Escopo',rows:[['',' ']]},{t:'Status atual',rows:[['',' ']]},{t:'Próximos passos',rows:[['',' ']]}]},
+  obs:{ eye:'Projeto Estruturante', title:'Observabilidade', pct:40, fc:'fill-blue', grad:'linear-gradient(90deg,#1565c0,#2979ff)', pill:'<span class="pill pill-prog">● Em progresso</span>', completed: null, tags:[['Monitoramento','blue'],['Alertas','blue'],['Dashboards','blue']], secs:[{t:'Escopo',rows:[['',' ']]},{t:'Status atual',rows:[['',' ']]},{t:'Próximos passos',rows:[['',' ']]}]},
+  claudia:{ eye:'Projeto Estruturante', title:'ClaudIA', pct:80, fc:'fill-blue', grad:'linear-gradient(90deg,#1565c0,#2979ff)', pill:'<span class="pill pill-prog">● Em progresso</span>', completed: null, tags:[['IA','blue'],['Automação','blue'],['Interno','blue']], secs:[{t:'Escopo',rows:[['',' ']]},{t:'Status atual',rows:[['',' ']]},{t:'Próximos passos',rows:[['',' ']]}]},
+  san:{ eye:'Projeto Estruturante', title:'Sanitização 2.0 / 3.0', pct:80, fc:'fill-blue', grad:'linear-gradient(90deg,#1565c0,#2979ff)', pill:'<span class="pill pill-prog">● Em progresso</span>', completed: null, tags:[['Sanitização','blue'],['Segurança','blue'],['Compliance','blue']], secs:[{t:'Escopo',rows:[['',' ']]},{t:'Status atual',rows:[['',' ']]},{t:'Próximos passos',rows:[['',' ']]}]},
+  storware:{ eye:'Projeto Estruturante', title:'Implementação – Storware', pct:70, fc:'fill-blue', grad:'linear-gradient(90deg,#1565c0,#2979ff)', pill:'<span class="pill pill-prog">● Em progresso</span>', completed: null, tags:[['Backup','blue'],['Storware','blue'],['Infraestrutura','blue']], secs:[{t:'Escopo',rows:[['',' ']]},{t:'Status atual',rows:[['',' ']]},{t:'Próximos passos',rows:[['',' ']]}]},
+  limpeza:{ eye:'Projeto Estruturante', title:'Limpeza Migração Backup', pct:60, fc:'fill-blue', grad:'linear-gradient(90deg,#1565c0,#2979ff)', pill:'<span class="pill pill-prog">● Em progresso</span>', completed: null, tags:[['Backup','blue'],['Migração','blue'],['Storage','blue']], secs:[{t:'Escopo',rows:[['',' ']]},{t:'Status atual',rows:[['',' ']]},{t:'Próximos passos',rows:[['',' ']]}]},
+  autonoma:{ eye:'Projeto de Cliente', title:'Autonoma', pct:0, fc:'fill-green', grad:'linear-gradient(90deg,#2e7d32,#43a047)', pill:'<span class="pill pill-done">● Não iniciado</span>', completed: null, tags:[['Cliente','green'],['Não iniciado','green']], secs:[{t:'Escopo',rows:[['',' ']]},{t:'Status atual',rows:[['',' ']]},{t:'Próximos passos',rows:[['',' ']]}]},
+  guardiao:{ eye:'Projeto de Cliente', title:'Guardião', pct:0, fc:'fill-green', grad:'linear-gradient(90deg,#2e7d32,#43a047)', pill:'<span class="pill pill-done">● Não iniciado</span>', completed: null, tags:[['Cliente','green'],['Não iniciado','green']], secs:[{t:'Escopo',rows:[['',' ']]},{t:'Status atual',rows:[['',' ']]},{t:'Próximos passos',rows:[['',' ']]}]}
+};
+
+/* ── MODAL ── */
+let currentModalId = null;
+let editMode = false;
+
+function openModal(id) {
+  currentModalId = id;
+  const p = P[id]; if (!p) return;
+  document.getElementById('mAccent').style.background = p.grad;
+  document.getElementById('mEye').textContent   = p.eye;
+  document.getElementById('mTitle').textContent = p.title;
+  
+  let h = `<div class="m-summary"><div class="m-big-pct">${p.pct}%</div><div class="m-pct-right"><div class="m-pct-label">Progresso geral</div><div class="m-bar-track"><div class="m-bar-fill ${p.fc}" data-w="${p.pct}"></div></div><div style="margin-top:8px">${p.pill}</div></div></div>`;
+  
+  if (p.tags.length) h += `<div class="m-tags">${p.tags.map(([l,c])=>`<span class="m-tag ${c}">${l}</span>`).join('')}</div>`;
+  
+  p.secs.forEach((s, secIdx) => {
+    h += `<div class="m-sec" data-sec="${secIdx}"><div class="m-sec-t">${s.t}</div><div class="m-rows">`;
+    s.rows.forEach(([ic,tx], rowIdx) => { 
+      h += `<div class="m-row" data-row="${rowIdx}" data-project="${id}"><span class="m-icon" data-icon="${ic}">${ic}</span><span class="m-text" data-text="${tx}">${tx}</span></div>`; 
+    });
+    h += `</div></div>`;
+  });
+  
+  document.getElementById('mBody').innerHTML = h;
+  document.getElementById('overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  editMode = false;
+  document.getElementById('modal').classList.remove('edit-mode');
+  document.getElementById('btnEditModal').textContent = '✎ Editar';
+  document.getElementById('btnEditModal').classList.remove('save', 'cancel');
+  
+  setTimeout(() => { const f = document.querySelector('.m-bar-fill'); if(f) f.style.width = f.dataset.w+'%'; }, 80);
+}
+
+function toggleEditMode() {
+  const modal = document.getElementById('modal');
+  const btn = document.getElementById('btnEditModal');
+  
+  if (editMode) {
+    // Sair do modo edição (salvar)
+    saveEdits();
+  } else {
+    // Entrar no modo edição
+    editMode = true;
+    modal.classList.add('edit-mode');
+    btn.textContent = '✓ Salvar';
+    btn.classList.add('save');
+    
+    // Tornar os campos editáveis
+    document.querySelectorAll('.m-row .m-text').forEach(el => {
+      el.contentEditable = 'true';
+      el.style.cursor = 'text';
+    });
+    
+    // Adicionar botão de cancelar
+    const cancelBtn = document.createElement('button');
+    cancelBtn.className = 'btn-edit-modal cancel';
+    cancelBtn.textContent = '✕ Cancelar';
+    cancelBtn.onclick = cancelEdits;
+    btn.parentElement.insertBefore(cancelBtn, btn.nextSibling);
+  }
+}
+
+function saveEdits() {
+  if (!currentModalId) return;
+  
+  const p = P[currentModalId];
+  
+  // Coletar todos os dados editados
+  document.querySelectorAll('.m-sec').forEach((secEl, secIdx) => {
+    const rows = [];
+    secEl.querySelectorAll('.m-row').forEach((rowEl, rowIdx) => {
+      const icon = rowEl.querySelector('.m-icon').textContent;
+      const text = rowEl.querySelector('.m-text').textContent;
+      rows.push([icon, text]);
+    });
+    p.secs[secIdx].rows = rows;
+  });
+  
+  // Salvar no localStorage para persistência
+  localStorage.setItem('projectsData', JSON.stringify(P));
+  
+  // Sair do modo edição
+  editMode = false;
+  document.getElementById('modal').classList.remove('edit-mode');
+  const btn = document.getElementById('btnEditModal');
+  btn.textContent = '✎ Editar';
+  btn.classList.remove('save');
+  
+  // Remover botão de cancelar
+  const cancelBtn = document.querySelector('.btn-edit-modal.cancel');
+  if (cancelBtn) cancelBtn.remove();
+  
+  // Desabilitar contentEditable
+  document.querySelectorAll('.m-row .m-text').forEach(el => {
+    el.contentEditable = 'false';
+    el.style.cursor = 'default';
+  });
+  
+  // Animar feedback visual
+  btn.style.background = 'var(--green)';
+  setTimeout(() => {
+    btn.style.background = 'var(--blue)';
+  }, 600);
+}
+
+function cancelEdits() {
+  editMode = false;
+  document.getElementById('modal').classList.remove('edit-mode');
+  const btn = document.getElementById('btnEditModal');
+  btn.textContent = '✎ Editar';
+  btn.classList.remove('save');
+  
+  // Remover botão de cancelar
+  const cancelBtn = document.querySelector('.btn-edit-modal.cancel');
+  if (cancelBtn) cancelBtn.remove();
+  
+  // Restaurar dados originais
+  openModal(currentModalId);
+}
+
+function closeModal() { 
+  if (editMode) {
+    cancelEdits();
+  }
+  document.getElementById('overlay').classList.remove('open'); 
+  document.body.style.overflow = ''; 
+  currentModalId = null;
+}
+
+function closeOuter(e) { if (e.target === document.getElementById('overlay')) closeModal(); }
+
+// Carregar dados do localStorage
+const saved = localStorage.getItem('projectsData');
+if (saved) {
+  try {
+    Object.assign(P, JSON.parse(saved));
+  } catch (e) {
+    console.error('Erro ao carregar dados salvos:', e);
+  }
+}
+
+// Renderizar projetos finalizados
+renderFinalizados();
+
+/* ── PROJETOS FINALIZADOS ── */
+function renderFinalizados() {
+  const container = document.getElementById('finalizadosContainer');
+  if (!container) {
+    console.error('Container finalizadosContainer não encontrado!');
+    return;
+  }
+
+  console.log('renderFinalizados chamado. Objeto P contém:', Object.keys(P).length, 'projetos');
+  
+  // Filtrar projetos finalizados
+  const finalizados = Object.entries(P)
+    .filter(([_, proj]) => proj.completed)
+    .map(([key, proj]) => ({
+      key,
+      ...proj,
+      date: new Date(proj.completed),
+      year: new Date(proj.completed).getFullYear(),
+      month: new Date(proj.completed).getMonth(),
+      monthName: new Date(proj.completed).toLocaleString('pt-BR', { month: 'long' })
+    }))
+    .sort((a, b) => b.date - a.date);
+
+  console.log('Projetos finalizados encontrados:', finalizados.length);
+  finalizados.forEach(p => console.log('  -', p.title, ':', p.completed));
+
+  if (finalizados.length === 0) {
+    container.innerHTML = '<div class="no-projects">Nenhum projeto finalizado até o momento</div>';
+    return;
+  }
+
+  // Agrupar por ano
+  const byYear = {};
+  finalizados.forEach(proj => {
+    if (!byYear[proj.year]) byYear[proj.year] = [];
+    byYear[proj.year].push(proj);
+  });
+
+  // Gerar HTML
+  let html = '';
+  Object.keys(byYear).sort((a, b) => b - a).forEach(year => {
+    const projects = byYear[year];
+    
+    // Agrupar por mês
+    const byMonth = {};
+    projects.forEach(proj => {
+      const monthKey = `${proj.month}`;
+      if (!byMonth[monthKey]) byMonth[monthKey] = [];
+      byMonth[monthKey].push(proj);
+    });
+
+    html += `<div class="year-group">
+      <div class="year-header">
+        <span class="year-icon">📅</span>
+        <span>${year}</span>
+      </div>
+      <div class="months-grid">`;
+
+    // Iterar pelos meses
+    Object.keys(byMonth).sort((a, b) => b - a).forEach(monthKey => {
+      const monthProjs = byMonth[monthKey];
+      const monthDate = new Date(year, monthKey, 1);
+      const monthName = monthDate.toLocaleString('pt-BR', { month: 'long' });
+      const monthId = `month-${year}-${monthKey}`;
+
+      html += `<div class="month-block">
+        <div class="month-header" onclick="toggleMonth('${monthId}')">
+          <div class="month-name">
+            <span>${monthName.charAt(0).toUpperCase() + monthName.slice(1)}</span>
+            <span class="month-count">${monthProjs.length}</span>
+          </div>
+          <span class="month-toggle-icon open">▼</span>
+        </div>
+        <div class="month-content" id="${monthId}">
+          <div class="projects-list">`;
+
+      monthProjs.forEach(proj => {
+        const dateStr = new Date(proj.completed).toLocaleDateString('pt-BR');
+        html += `<div class="project-card" onclick="openModal('${proj.key}')">
+          <div class="project-badge">✓</div>
+          <div class="project-info">
+            <div class="project-name">${proj.title}</div>
+            <div class="project-meta">
+              <span>${proj.eye}</span>
+              <span>•</span>
+              <span>${dateStr}</span>
+            </div>
+          </div>
+          <div class="project-status">Concluído</div>
+        </div>`;
+      });
+
+      html += `</div></div></div>`;
+    });
+
+    html += `</div></div>`;
+  });
+
+  container.innerHTML = html;
+}
+
+function toggleMonth(monthId) {
+  const content = document.getElementById(monthId);
+  const header = content.previousElementSibling;
+  const icon = header.querySelector('.month-toggle-icon');
+  
+  content.classList.toggle('collapsed');
+  icon.classList.toggle('open');
+}
+</script>
+</body>
+</html>
